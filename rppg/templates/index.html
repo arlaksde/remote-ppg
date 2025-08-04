@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Remote PPG - Deteksi Heart Rate</title>
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- CSS -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Microsoft rPPG -->
+    <script src="https://unpkg.com/@microsoft/rppg/dist/rppg.min.js"></script>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="left-nav">
+          <div class="logo">
+            <i class="fas fa-heartbeat"></i>
+            <h1>Remote PPG</h1>
+          </div>
+        </div>
+        <nav>
+          <ul>
+            <li><a href="#" class="active" id="home-link">Beranda</a></li>
+            <li><a href="#" id="monitor-link">Monitoring</a></li>
+            <li><a href="#" id="devices-link">Perangkat</a></li>
+          </ul>
+        </nav>
+
+        <div class="theme-control">
+          <div class="theme-selector">
+            <button class="theme-btn active" data-theme="medical">
+              <i class="fas fa-heartbeat"></i>
+            </button>
+            <button class="theme-btn" data-theme="cyberpunk">
+              <i class="fas fa-robot"></i>
+            </button>
+            <button class="theme-btn" data-theme="professional-health">
+              <i class="fas fa-stethoscope"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Halaman Beranda -->
+      <section id="home-page">
+        <div class="hero">
+          <h2>Deteksi Heart Rate dengan Teknologi Remote PPG</h2>
+          <p>
+            Sistem inovatif untuk memantau detak jantung secara non-invasif
+            menggunakan kamera perangkat Anda. Teknologi Photoplethysmography
+            (PPG) mendeteksi perubahan cahaya pada kulit untuk mengukur
+            aktivitas jantung.
+          </p>
+          <button class="btn" id="start-monitoring">Mulai Monitoring</button>
+        </div>
+
+        <div class="features">
+          <div class="feature-card">
+            <i class="fas fa-heart-pulse"></i>
+            <h3>Deteksi Akurat</h3>
+            <p>
+              Teknologi canggih kami mampu mendeteksi detak jantung dengan
+              akurasi tinggi menggunakan kamera biasa.
+            </p>
+          </div>
+          <div class="feature-card">
+            <i class="fas fa-microchip"></i>
+            <h3>Integrasi IoT</h3>
+            <p>
+              Pantau detak jantung dari perangkat Raspberry Pi yang terhubung ke
+              sistem kami.
+            </p>
+          </div>
+          <div class="feature-card">
+            <i class="fas fa-chart-line"></i>
+            <h3>Analisis Real-time</h3>
+            <p>
+              Dapatkan data dan analisis detak jantung secara real-time dengan
+              tampilan intuitif.
+            </p>
+          </div>
+        </div>
+
+        <div class="team-section">
+          <div class="section-header">
+            <div class="header-icon">
+              <i class="fas fa-users">
+                <h3>Tim Pengembang</h3>
+                <div class="divider"></div>
+              </i>
+            </div>
+          </div>
+
+          <div class="team-members">
+            <div class="team-member">
+              <img
+                src="{{ url_for('static', filename='mukti.jpg') }}"
+                alt="Anggota Tim"
+              />
+
+              <h4>Aditomo Wibowo Mukti</h4>
+              <p>4.34.22.1.02</p>
+            </div>
+            <div class="team-member">
+              <img
+                src="{{ url_for('static', filename='arya.jpg') }}"
+                alt="Anggota Tim"
+              />
+
+              <h4>Arya Laksmana Dewanata</h4>
+              <p>4.34.22.1.05</p>
+            </div>
+            <div class="team-member">
+              <img
+                src="{{ url_for('static', filename='nasya.jpg') }}"
+                alt="Anggota Tim"
+              />
+
+              <h4>Nafisa Nasya Az Zahra</h4>
+              <p>4.34.22.1.17</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="monitoring-page" class="monitoring-container" style="display: none;">
+        <div class="monitoring-header">
+          <h2>
+            <i class="fas fa-heartbeat"></i> Monitoring Detak Jantung Real-time
+          </h2>
+
+          <div class="source-selector">
+            <div class="source-btn active" id="webcam-btn">
+              <i class="fas fa-camera"></i> Kamera Web
+            </div>
+          </div>
+        </div>
+
+        <div class="monitoring-content">
+          <div class="video-container">
+            <div class="video-placeholder">
+              <i
+                class="fas fa-video fa-5x"
+                style="color: rgba(255, 255, 255, 0.1)"
+              ></i>
+            </div>
+            <div style="padding: 20px; text-align: center">
+              <button class="btn" id="start-camera">Aktifkan Kamera</button>
+              <button
+                class="btn btn-outline"
+                id="stop-camera"
+                style="display: none; margin-left: 10px"
+              >
+                Hentikan
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-container">
+            <div class="stat-card">
+              <h3><i class="fas fa-heart"></i> Detak Jantung</h3>
+              <div class="stat-value">-<span class="stat-unit">BPM</span></div>
+              <div class="progress-container">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-labels">
+                  <span>40</span>
+                  <span>180</span>
+                </div>
+              </div>
+              <p style="text-align: center; margin-top: 15px" id="heart-status">
+                -
+              </p>
+            </div>
+
+            <div class="stat-card">
+              <h3><i class="fas fa-lungs"></i> Laju Pernapasan</h3>
+              <div class="stat-value">-<span class="stat-unit">/min</span></div>
+              <div class="progress-container">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-labels">
+                  <span>6</span>
+                  <span>30</span>
+                </div>
+              </div>
+              <p
+                style="text-align: center; margin-top: 15px"
+                id="breath-status"
+              >
+                -
+              </p>
+            </div>
+
+            <div class="stat-card">
+              <h3><i class="fas fa-signal"></i> Kualitas Sinyal</h3>
+              <div class="quality-indicator">
+                <span id="signal-percentage">0%</span>
+                <div class="quality-bar">
+                  <div class="quality-fill" id="quality-fill"></div>
+                </div>
+              </div>
+              <p
+                style="margin-top: 15px; text-align: center"
+                id="signal-status"
+              >
+                Sinyal tidak terdeteksi
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <canvas id="bpmChart" width="400" height="200"></canvas>
+        <div class="rocket-container" id="rocket-container">
+                    <div class="rocket" id="rocket">
+                        <div class="rocket-body"></div>
+                        <div class="rocket-fin"></div>
+                        <div class="rocket-window"></div>
+                        <div class="rocket-fire"></div>
+                        <div class="rocket-message">Detak Jantung Tinggi!</div>
+        </div>
+      </section>
+
+      <!-- Halaman Perangkat -->
+      <section
+        id="devices-page"
+        class="monitoring-container"
+        style="display: none"
+      >
+        <div class="monitoring-header">
+          <h2><i class="fas fa-microchip"></i> Perangkat Terhubung</h2>
+          <p>Kelola perangkat Raspberry Pi yang terhubung ke sistem</p>
+        </div>
+
+        <div class="device-list">
+          <div class="device-card device-item" data-device-id="PI-001">
+            <i
+              class="fas fa-raspberry-pi fa-3x"
+              style="color: #d81b60; margin-bottom: 15px"
+            ></i>
+            <h4>Raspberry Pi 4 B</h4>
+            <p><strong>ID:</strong> PI-001</p>
+            <p><strong>Lokasi:</strong> Lab Mikro</p>
+            <p>
+              <strong>Terakhir Aktif:</strong> <span id="last-active">-</span>
+            </p>
+            <div class="device-status status-unknown">Unknown</div>
+            <button class="btn view-btn">
+              <i class="fas fa-chart-line"></i> Lihat Data
+            </button>
+          </div>
+
+          <div class="device-card add-device-btn">
+            <i
+              class="fas fa-plus-circle fa-3x"
+              style="color: #3498db; margin-bottom: 15px"
+            ></i>
+            <h4>Tambah Perangkat Baru</h4>
+            <p>Hubungkan perangkat Raspberry Pi baru ke sistem</p>
+          </div>
+        </div>
+
+        <!-- Container untuk detail perangkat -->
+        <div id="device-detail" style="display: none; margin-top: 30px">
+          <div class="monitoring-header">
+            <h2>
+              <i class="fas fa-microchip"></i> Detail Perangkat:
+              <span id="detail-device-id">PI-001</span>
+            </h2>
+            <button class="btn btn-outline" id="back-to-devices">
+              <i class="fas fa-arrow-left"></i> Kembali ke Perangkat
+            </button>
+          </div>
+
+          <!-- Container untuk statistik -->
+          <div
+            class="stats-container"
+            style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px"
+          ></div>
+
+          <!-- Container untuk grafik -->
+          <div class="chart-container" style="margin-top: 40px; height: 400px">
+            <canvas id="device-detail-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Modal untuk tambah perangkat -->
+        <div class="add-device-modal" id="add-device-modal">
+          <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3><i class="fas fa-plus-circle"></i> Tambah Perangkat Baru</h3>
+
+            <form id="add-device-form">
+              <div class="form-group">
+                <label for="device-id">ID Perangkat</label>
+                <input
+                  type="text"
+                  id="device-id"
+                  name="device-id"
+                  required
+                  placeholder="PI-002"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="device-name">Nama Perangkat</label>
+                <input
+                  type="text"
+                  id="device-name"
+                  name="device-name"
+                  required
+                  placeholder="Raspberry Pi 4"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="device-location">Lokasi</label>
+                <input
+                  type="text"
+                  id="device-location"
+                  name="device-location"
+                  required
+                  placeholder="Ruang ICU"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="device-description">Deskripsi</label>
+                <textarea
+                  id="device-description"
+                  name="device-description"
+                  placeholder="Deskripsi perangkat..."
+                ></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="api-endpoint">API Endpoint</label>
+                <input
+                  type="text"
+                  id="api-endpoint"
+                  name="api-endpoint"
+                  required
+                  placeholder="http://192.168.1.100:5000/api"
+                />
+              </div>
+
+              <button type="submit" class="btn">
+                <i class="fas fa-save"></i> Simpan Perangkat
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <p>
+        &copy; 2025 Remote PPG - Sistem Deteksi Heart Rate. Hak Cipta
+        Dilindungi.
+      </p>
+    </footer>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>
